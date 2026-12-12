@@ -1,12 +1,15 @@
 <div align="center">
+<img src="assets/icon.svg" width="96" alt="tg-porchlight icon">
 
-# 🕰️ tg-porchlight
+# tg-porchlight
 
 **门口为你留一盏灯 —— 跑在 VPS 上的 Telegram 双向私聊机器人**
 
 访客随时能找到你，门由你控制：验证、屏蔽词、封禁，一应俱全。
 
-`Node.js + SQLite` · `长轮询免域名` · `数据全在自己 VPS` · `GPL-3.0 开源`
+`Node.js + SQLite` · `长轮询免域名` · `数据全在自己 VPS`
+
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE) ![Node.js](https://img.shields.io/badge/Node.js-339933)
 
 **[🚀 十分钟部署教程（往下翻）](#-十分钟部署教程)** · [环境变量](#-环境变量) · [命令表](#-命令) · [常见问题](#-常见问题-faq)
 
