@@ -11,19 +11,22 @@
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE) ![Node.js](https://img.shields.io/badge/Node.js-339933)
 
-**[🚀 十分钟部署教程（往下翻）](#-十分钟部署教程)** · [环境变量](#-环境变量) · [命令表](#-命令) · [常见问题](#-常见问题-faq)
+**[🚀 十分钟部署教程（往下翻）](#-十分钟部署教程)** · [功能特性](#-功能特性) · [环境变量](#环境变量) · [命令表](#命令表) · [常见问题](#-常见问题-faq)
 
 </div>
 
 ---
 
-## 这是什么
+## 简介
 
 用户私聊 Bot 发消息 → 消息直达你的 Telegram 账号；你回复那条消息 → 对方收到 Bot 的回信。
 
 就像在门口留了一盏 porch light（门廊灯）：别人随时能找到你，而你不用暴露私人账号，还能决定谁进得来。
 
-### 功能一览
+适合把 Bot 链接公开挂出来当联系入口的人：访客不用知道你的私人账号，你也不用逐个通过好友申请；谁能进来、说什么能进来，由验证、屏蔽词、观察期审核和封禁说了算。单机零外部依赖，内存占用约 40~70 MB，512MB 的小鸡 VPS 也带得动；长轮询模式不需要域名、HTTPS 证书、反向代理或 Cloudflare，数据全部存在你自己的 VPS 上，无第三方中转、无遥测。
+
+## ✨ 功能特性
+
 
 **核心**
 
@@ -57,7 +60,7 @@
 - 消息全量落库 SQLite（可开关），未来想加 Web 面板随时能上
 - 内容层按 `RETENTION_DAYS` 自动清理（默认 90 天），元数据永久保留
 
-**为什么选它**
+### 为什么选它
 
 - 单机零外部依赖，内存占用约 40~70 MB，小鸡 VPS 也带得动
 - 长轮询模式：**不需要域名、不需要 HTTPS 证书、不需要反向代理、不需要 Cloudflare**
@@ -67,6 +70,9 @@
 ---
 
 <a id="教程"></a>
+
+---
+
 ## 🚀 十分钟部署教程
 
 > 零基础照着做即可。你只需要：一台任意 VPS（512MB 内存以上）、一个 Telegram 账号、10 分钟。
@@ -148,7 +154,7 @@ cp .env.example .env
 nano .env    # 填 BOT_TOKEN 和 ADMIN_ID 两项，保存退出（Ctrl+O 回车，Ctrl+X）
 ```
 
-手动方式下 ADMIN_ID 可以找 **@userinfobot** 查询。其余配置项都有默认值，[见下表](#-环境变量)。
+手动方式下 ADMIN_ID 可以找 **@userinfobot** 查询。其余配置项都有默认值，[见下表)](#环境变量)。
 
 ### 第 5 步 · 试跑（1 分钟）
 
@@ -213,7 +219,9 @@ docker logs -f tg-porchlight
 
 ---
 
-## ⚙️ 环境变量
+## ⚙️ 配置与命令
+
+### 环境变量
 
 | 变量 | 必填 | 默认 | 说明 |
 | --- | --- | --- | --- |
@@ -226,7 +234,7 @@ docker logs -f tg-porchlight
 | `VERIFY_MODE` | | `mix` | 验证方式初始值：`buttons` / `math` / `emoji` / `mix`（可在设置面板切换） |
 | `DEFAULT_WORDS` | | `true` | 首次启动预置内置广告屏蔽词（面板可逐个删/一键补全）；`false` 关闭 |
 
-## ⌨️ 命令
+### 命令表
 
 ### 访客侧（别人看到的）
 
@@ -253,6 +261,8 @@ docker logs -f tg-porchlight
 | `/id` | 回复用户消息查看其 ID |
 | `/r <ID> <内容>` | 不引用消息直接回信（纯文本） |
 
+---
+
 ## 🔧 日常运维
 
 > ⚠️ **多服务共存注意**：重启/停止本 Bot **只用** `systemctl restart porchlight` / `systemctl stop porchlight`（systemd 只管理它自己的进程，绝不影响同机其它程序）。**不要用 `pkill -f`、`killall node` 之类按名字泛匹配的命令**——同一台 VPS 上若还跑着其它程序（比如别的机器人），会把它们一起误杀。确需手动清理残留进程，用路径限定的精确匹配：`pgrep -f "tg-porchlight" | xargs kill`。
@@ -270,6 +280,8 @@ cp data/bot.db ~/backup/bot-$(date +%F).db
 # 换 Bot Token：BotFather 发 /revoke 拿新 token → 改 .env → 重启服务
 sudo systemctl restart porchlight
 ```
+
+---
 
 ## ❓ 常见问题 FAQ
 
@@ -319,6 +331,8 @@ Node.js 版基线约 40~70 MB，属于 V8 引擎的固定开销。部署配置�
 
 停服务 → 删 `data/bot.db` → 起服务。所有用户、封禁、统计都会归零。
 </details>
+
+---
 
 ## 🔒 隐私与安全
 
