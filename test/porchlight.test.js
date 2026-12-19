@@ -434,3 +434,33 @@ test('v1.5.1: expanded preset blockwords (>=250) and bottom-resend panel deletes
   await relay.handleUserMessage(visMsg.ctx);
   assert.equal(visMsg.calls.deleted.length, 0, 'visitor messages must never be auto-deleted');
 });
+
+test('trust button: explicit on/askoff/off intents never accidentally untrust from stale message', async () => {
+  const uid = 9101;
+  store.upsertUser({ id: uid, first_name: 'TrustTest', username: 'trust9101' });
+  store.setVerified(uid);
+  store.logMessage({ userId: uid, direction: 'in', type: 'text', text: 'msg A', userMsgId: 1, adminMsgId: 9501 });
+  store.logMessage({ userId: uid, direction: 'in', type: 'text', text: 'msg B', userMsgId: 2, adminMsgId: 9502 });
+
+  // 1. Click ☆ 信任 (bm:trust:on) on msg B -> user becomes trusted
+  const m1 = mockCtx({ callbackQuery: { data: `bm:trust:on:${uid}`, message: { message_id: 9502 } } });
+  await panel.handleMsgActionCallback(m1.ctx);
+  assert.equal(store.getUser(uid).trusted, 1);
+
+  // 2. Click stale ☆ 信任 (bm:trust:on) on msg A -> must STAY trusted (NOT toggle off!)
+  const m2 = mockCtx({ callbackQuery: { data: `bm:trust:on:${uid}`, message: { message_id: 9501 } } });
+  await panel.handleMsgActionCallback(m2.ctx);
+  assert.equal(store.getUser(uid).trusted, 1, 'stale ☆ 信任 button must NOT untrust user');
+  assert.match(m2.calls.answers[0].text, /已在信任白名单/);
+
+  // 3. Click ⭐ 已信任 (bm:trust:askoff) -> shows 2-step confirmation, user still trusted
+  const m3 = mockCtx({ callbackQuery: { data: `bm:trust:askoff:${uid}`, message: { message_id: 9502 } } });
+  await panel.handleMsgActionCallback(m3.ctx);
+  assert.equal(store.getUser(uid).trusted, 1, 'askoff must wait for confirmation');
+  assert.ok(JSON.stringify(m3.calls.markupEdits[0]).includes(`bm:trust:off:${uid}`));
+
+  // 4. Confirm untrust (bm:trust:off) -> user is untrusted
+  const m4 = mockCtx({ callbackQuery: { data: `bm:trust:off:${uid}`, message: { message_id: 9502 } } });
+  await panel.handleMsgActionCallback(m4.ctx);
+  assert.equal(store.getUser(uid).trusted, 0);
+});
